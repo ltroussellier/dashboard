@@ -84,8 +84,10 @@ def _render_widget(data: dict) -> str:
             review = pr_reviews.get(pr["number"], "pending")
             icon, cls = review_icons.get(review, ("⏳", "pending"))
             title = _esc(pr["title"][:70])
+            draft_badge = '<span class="draft-badge">draft</span> ' if pr.get("draft") else ""
             items.append(
                 f'<li><a href="{pr["html_url"]}">#{pr["number"]}</a> '
+                f'{draft_badge}'
                 f'{title} <span class="age">{age}</span> '
                 f'<span class="review-badge {cls}">{icon} {review}</span></li>'
             )
@@ -237,6 +239,8 @@ section {{ margin-bottom: 32px; }}
 .review-badge.changes_requested {{ color: #f85149; }}
 .review-badge.reviewed {{ color: #d29922; }}
 .review-badge.pending {{ color: #8b949e; }}
+.draft-badge {{ font-size: 0.7em; padding: 1px 5px; border-radius: 3px;
+               background: #30363d; color: #8b949e; font-weight: 500; }}
 .release-tag {{ background: #238636; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; }}
 code {{ background: #21262d; padding: 1px 4px; border-radius: 3px; font-size: 0.9em; }}
 </style>
