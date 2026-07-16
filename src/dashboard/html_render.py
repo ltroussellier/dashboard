@@ -215,6 +215,7 @@ def generate_html(sections: list[dict], repo_data: dict[str, dict]) -> str:
 <head>
 <meta charset="UTF-8">
 <title>WCRP Repository Dashboard</title>
+<base target="_blank">
 <style>
 * {{ margin: 0; padding: 0; box-sizing: border-box; }}
 body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
