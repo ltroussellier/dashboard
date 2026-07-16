@@ -202,11 +202,70 @@ async def _fetch_gitlab(
 
 
 # ---------------------------------------------------------------------------
+# Custom: releases_by_project
+# ---------------------------------------------------------------------------
+
+async def _fetch_all_releases_github(
+    client: httpx.AsyncClient, repo: str, sem: asyncio.Semaphore
+) -> list[dict]:
+    """Fetch all releases (paginated) for a GitHub repo."""
+    all_releases = []
+    page = 1
+    while True:
+        async with sem:
+            try:
+                resp = await client.get(
+                    f"https://api.github.com/repos/{repo}/releases",
+                    params={"per_page": "100", "page": str(page)},
+                )
+                if resp.status_code != 200:
+                    break
+                batch = resp.json()
+                if not batch:
+                    break
+                all_releases.extend(batch)
+                page += 1
+            except httpx.HTTPError:
+                break
+    return all_releases
+
+
+def _group_releases_by_project(releases: list[dict]) -> dict[str, dict]:
+    """Group releases by project prefix (part before first '.').
+
+    Returns {project_name: latest_release} sorted by project name,
+    skipping dev-latest tags.
+    """
+    latest = {}
+    for r in releases:
+        tag = r["tag_name"]
+        if "dev-latest" in tag:
+            continue
+        dot = tag.find(".")
+        if dot == -1:
+            continue
+        project = tag[:dot]
+        version = tag[dot + 1 :]
+        if project not in latest:
+            latest[project] = {
+                "tag_name": tag,
+                "version": version,
+                "project": project,
+                "published_at": r.get("published_at") or r.get("created_at"),
+                "html_url": r["html_url"],
+            }
+    return dict(sorted(latest.items()))
+
+
+# ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
 
-async def fetch_all(repos: list[dict]) -> dict[str, dict]:
+async def fetch_all(
+    repos: list[dict], custom: dict[str, dict] | None = None
+) -> dict[str, dict]:
     """Fetch data for all repos. Returns {repo_key: data}."""
+    custom = custom or {}
     gh_token = _get_gh_token()
     gl_token = os.environ.get("GITLAB_TOKEN")
 
@@ -242,5 +301,14 @@ async def fetch_all(repos: list[dict]) -> dict[str, dict]:
                 tasks.append(_fetch_github(gh_client, repo["path"], sem))
 
         results = await asyncio.gather(*tasks)
+        data = {key: result for key, result in zip(keys, results)}
 
-    return {key: result for key, result in zip(keys, results)}
+        # Custom fetches
+        for key, opts in custom.items():
+            if key not in data:
+                continue
+            if opts.get("releases_by_project"):
+                releases = await _fetch_all_releases_github(gh_client, key, sem)
+                data[key]["releases_by_project"] = _group_releases_by_project(releases)
+
+    return data

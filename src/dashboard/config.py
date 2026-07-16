@@ -33,3 +33,14 @@ def load_config(path: Path) -> list[dict]:
             "repos": [parse_repo_entry(entry) for entry in section["repos"]],
         })
     return sections
+
+
+def load_custom(path: Path) -> dict[str, dict]:
+    """Load per-repo custom display config from custom.yaml.
+
+    Returns {repo_key: {option: value, ...}}.
+    """
+    if not path.exists():
+        return {}
+    data = yaml.safe_load(path.read_text())
+    return data or {}

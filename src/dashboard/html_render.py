@@ -131,7 +131,19 @@ def _render_widget(data: dict) -> str:
         commits_html = '<p class="none">No commits</p>'
 
     # Release
-    if release:
+    releases_by_project = data.get("releases_by_project")
+    if releases_by_project:
+        items = []
+        for project, rel in releases_by_project.items():
+            tag = _esc(rel["version"])
+            age = _time_ago(rel["published_at"])
+            items.append(
+                f'<li><a href="{rel["html_url"]}">{_esc(project)}</a> '
+                f'<span class="release-tag">{tag}</span> '
+                f'<span class="age">{age}</span></li>'
+            )
+        release_html = f'<ul>{"".join(items)}</ul>'
+    elif release:
         tag = _esc(release["tag_name"])
         release_html = (
             f'<span class="release-tag">{tag}</span> '
@@ -166,7 +178,7 @@ def _render_widget(data: dict) -> str:
         {commits_html}
     </div>
     <div class="section">
-        <h3>Release</h3>
+        <h3>{"Releases" if releases_by_project else "Release"}</h3>
         {release_html}
     </div>
 </div>"""
