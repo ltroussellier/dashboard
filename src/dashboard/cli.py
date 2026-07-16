@@ -48,3 +48,47 @@ def display():
         raise SystemExit(1)
     click.echo(f"Opening {OUTPUT_PATH}")
     subprocess.Popen(["firefox", str(OUTPUT_PATH)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+@cli.command()
+@click.option("--port", default=8050, help="Port to serve on.")
+def serve(port):
+    """Start a local server that refreshes data on each page load."""
+    import http.server
+
+    from dashboard.config import load_config, load_custom
+    from dashboard.fetch import fetch_all
+    from dashboard.html_render import generate_html
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path != "/favicon.ico":
+                click.echo("Refreshing dashboard...")
+                sections = load_config(CONFIG_PATH)
+                custom = load_custom(CUSTOM_PATH)
+                all_repos = [repo for section in sections for repo in section["repos"]]
+                repo_data = asyncio.run(fetch_all(all_repos, custom))
+                html = generate_html(sections, repo_data)
+            else:
+                self.send_response(404)
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(html.encode())
+
+        def log_message(self, format, *args):
+            pass  # suppress default logging
+
+    click.echo(f"Serving dashboard on http://localhost:{port}")
+    click.echo("Each page load fetches fresh data. Ctrl+C to stop.")
+    server = http.server.HTTPServer(("localhost", port), Handler)
+    subprocess.Popen(
+        ["firefox", f"http://localhost:{port}"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        click.echo("\nStopped.")
