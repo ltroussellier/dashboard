@@ -27,6 +27,9 @@ def refresh():
     sections = load_config(CONFIG_PATH)
     all_repos = [repo for section in sections for repo in section["repos"]]
     click.echo(f"Tracking {len(all_repos)} repositories in {len(sections)} sections")
+    gl_count = sum(1 for r in all_repos if r["source"] == "gitlab")
+    if gl_count:
+        click.echo(f"  ({gl_count} GitLab, {len(all_repos) - gl_count} GitHub)")
 
     repo_data = asyncio.run(fetch_all(all_repos))
 

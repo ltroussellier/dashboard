@@ -33,10 +33,12 @@ def _render_widget(data: dict) -> str:
     repo = data["repo"]
     info = data["info"]
 
+    url = data.get("url", f"https://github.com/{repo}")
+
     if not info:
         return (
             f'<div class="widget error">'
-            f'<h2><a href="https://github.com/{_esc(repo)}">{_esc(repo)}</a></h2>'
+            f'<h2><a href="{_esc(url)}">{_esc(repo)}</a></h2>'
             f'<p class="error-msg">Failed to fetch data</p></div>'
         )
 
@@ -140,10 +142,12 @@ def _render_widget(data: dict) -> str:
 
     # Widget border color
     status = "has-failures" if failed_runs else ("has-prs" if pulls else "")
-    org, name = repo.split("/", 1)
+    parts = repo.rsplit("/", 1)
+    org = parts[0] if len(parts) > 1 else ""
+    name = parts[-1]
 
     return f"""<div class="widget {status}">
-    <h2><a href="https://github.com/{_esc(repo)}">{_esc(name)}</a>
+    <h2><a href="{_esc(url)}">{_esc(name)}</a>
         <span class="org">{_esc(org)}</span></h2>
     <div class="section">
         <h3>Issues <span class="count">{len(issues)}</span></h3>
@@ -176,13 +180,14 @@ def generate_html(sections: list[dict], repo_data: dict[str, dict]) -> str:
     for section in sections:
         widgets = []
         for repo in section["repos"]:
-            data = repo_data.get(repo)
+            key = repo["key"] if isinstance(repo, dict) else repo
+            data = repo_data.get(key)
             if data:
                 widgets.append(_render_widget(data))
             else:
                 widgets.append(
                     f'<div class="widget error">'
-                    f'<h2><a href="https://github.com/{_esc(repo)}">{_esc(repo)}</a></h2>'
+                    f'<h2>{_esc(key)}</h2>'
                     f'<p class="error-msg">No data</p></div>'
                 )
 

@@ -4,6 +4,7 @@ sections:
       - ESGF/esgf-vocab
       - WCRP-CMIP/esgvoc_registry
       - ESPRI-Mod/github_repo_watcher
+      - gitlab:gitlab.in2p3.fr:ipsl/espri/espri-mod/esgf-vocab-frontend
 
   - name: CVs
     repos:
