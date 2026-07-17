@@ -10,4 +10,8 @@ wheels/
 .venv
 
 # Generated output
-dashboard.html
+*.html
+
+# User configuration (use .example.yaml as starting point)
+config.yaml
+emd_pipeline.yaml

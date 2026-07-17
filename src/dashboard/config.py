@@ -20,27 +20,18 @@ def parse_repo_entry(entry: str) -> dict:
 
 
 def load_config(path: Path) -> list[dict]:
-    """Load sections with repos from config.yaml.
+    """Load the full dashboard config.
 
-    Returns a list of dicts with parsed repo entries:
-    [{"name": "Software", "repos": [{"source": "github", "path": "owner/repo", "key": "..."}, ...]}, ...]
+    Returns list of dashboard dicts, each with at least 'id', 'label', 'type'.
+    Repos dashboards also get parsed 'sections' and 'custom'.
     """
     data = yaml.safe_load(path.read_text())
-    sections = []
-    for section in data["sections"]:
-        sections.append({
-            "name": section["name"],
-            "repos": [parse_repo_entry(entry) for entry in section["repos"]],
-        })
-    return sections
+    dashboards = data.get("dashboards", [])
 
+    for db in dashboards:
+        if db["type"] == "repos":
+            # Parse repo entries in sections
+            for section in db.get("sections", []):
+                section["repos"] = [parse_repo_entry(r) for r in section.get("repos", [])]
 
-def load_custom(path: Path) -> dict[str, dict]:
-    """Load per-repo custom display config from custom.yaml.
-
-    Returns {repo_key: {option: value, ...}}.
-    """
-    if not path.exists():
-        return {}
-    data = yaml.safe_load(path.read_text())
-    return data or {}
+    return dashboards

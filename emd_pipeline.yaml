@@ -1,0 +1,201 @@
+# EMD Pipeline Dashboard Configuration
+# Tracks the progress of model registrations in Essential-Model-Documentation
+
+repo: WCRP-CMIP/Essential-Model-Documentation
+author: ltroussellier
+data_branch: src-data
+
+models:
+  - source_id: IPSLCM6-ESM-CO2
+    family: IPSLCM
+    status: in_progress
+    dynamic_components:
+      - component: atmosphere
+        name: LMDZ6.5
+        family: LMDZ
+        h_grid: HGRID001
+        v_grid: VGRID001
+      - component: land_surface
+        name: ORCHIDEE v2
+        family: ORCHIDEE
+        h_grid: HGRID001
+        v_grid: VGRID002
+      - component: ocean
+        name: NEMO v3.6
+        family: NEMO
+        h_grid: HGRID002
+        v_grid: VGRID003
+      - component: ocean_biogeochemistry
+        name: PISCES v2
+        family: PISCES
+        embedded_in: ocean
+        h_grid: HGRID002
+        v_grid: VGRID003
+      - component: sea_ice
+        name: LIM3
+        family: LIM
+        embedded_in: ocean
+        h_grid: HGRID002
+        v_grid: VGRID003
+    prescribed_components:
+      - aerosol
+      - atmospheric_chemistry
+      - land_ice
+
+    grids:
+      horizontal:
+        HGRID001:
+          arrangement: arakawa_c
+          note: "LMDZ atmosphere — all output variables relocated at cell centers"
+          subgrids:
+            - cell_variable_type: mass
+              grid_type: regular_latitude_longitude
+              x_resolution: 2.5
+              y_resolution: 1.3
+              n_cells: 20592
+              existing_grid_cell: g111
+            - cell_variable_type: x_velocity
+              grid_type: regular_latitude_longitude
+              x_resolution: 2.5
+              y_resolution: 1.3
+              n_cells: 20592
+              existing_grid_cell: g111
+            - cell_variable_type: y_velocity
+              grid_type: regular_latitude_longitude
+              x_resolution: 2.5
+              y_resolution: 1.3
+              n_cells: 20592
+              existing_grid_cell: g111
+        HGRID002:
+          arrangement: arakawa_c
+          note: "eORCA1 ocean grid"
+          subgrids:
+            - cell_variable_type: mass
+              grid_type: tripolar
+              n_cells: 120184
+              existing_grid_cell: g112
+              note: "tos — mass at cell centers"
+            - cell_variable_type: x_velocity
+              grid_type: tripolar
+              n_cells: 120184
+              existing_grid_cell: g168
+              note: "uo — velocity at right edges"
+            - cell_variable_type: y_velocity
+              grid_type: tripolar
+              n_cells: 120184
+              existing_grid_cell: g169
+              note: "vo — velocity at top edges"
+            - cell_variable_type: velocity
+              grid_type: tripolar
+              n_cells: 120184
+              existing_grid_cell: g186
+              note: "F-grid — vorticity at cell corners"
+      vertical:
+        VGRID001:
+          coordinate: atmosphere_hybrid_sigma_pressure_coordinate
+          n_levels: 79
+          note: "LMDZ high-top"
+        VGRID002:
+          coordinate: depth
+          n_levels: 11
+          note: "ORCHIDEE soil layers"
+        VGRID003:
+          coordinate: depth
+          n_levels: 75
+          note: "NEMO ocean levels"
+
+  - source_id: IPSL-CM6-ESMCO2-INCA
+    family: IPSLCM
+    status: planned
+    note: "Same as IPSLCM6-ESM-CO2 but atmospheric_chemistry and aerosol are dynamic"
+    dynamic_components:
+      - component: atmosphere
+        name: LMDZ6.5
+        family: LMDZ
+        h_grid: HGRID001
+        v_grid: VGRID001
+      - component: land_surface
+        name: ORCHIDEE v2
+        family: ORCHIDEE
+        h_grid: HGRID001
+        v_grid: VGRID002
+      - component: ocean
+        name: NEMO v3.6
+        family: NEMO
+        h_grid: HGRID002
+        v_grid: VGRID003
+      - component: ocean_biogeochemistry
+        name: PISCES v2
+        family: PISCES
+        embedded_in: ocean
+        h_grid: HGRID002
+        v_grid: VGRID003
+      - component: sea_ice
+        name: LIM3
+        family: LIM
+        embedded_in: ocean
+        h_grid: HGRID002
+        v_grid: VGRID003
+      - component: atmospheric_chemistry
+        name: INCA
+        family: INCA
+        h_grid: HGRID001
+        v_grid: VGRID001
+      - component: aerosol
+        name: INCA-aerosol
+        family: INCA
+        h_grid: HGRID001
+        v_grid: VGRID001
+    prescribed_components:
+      - land_ice
+
+    grids:
+      # Reuses same grids as IPSLCM6-ESM-CO2
+      horizontal:
+        HGRID001:
+          arrangement: arakawa_c
+          subgrids:
+            - cell_variable_type: mass
+              grid_type: regular_latitude_longitude
+              existing_grid_cell: g111
+            - cell_variable_type: x_velocity
+              grid_type: regular_latitude_longitude
+              existing_grid_cell: g111
+            - cell_variable_type: y_velocity
+              grid_type: regular_latitude_longitude
+              existing_grid_cell: g111
+        HGRID002:
+          arrangement: arakawa_c
+          subgrids:
+            - cell_variable_type: mass
+              grid_type: tripolar
+              existing_grid_cell: g112
+            - cell_variable_type: x_velocity
+              grid_type: tripolar
+              existing_grid_cell: g168
+            - cell_variable_type: y_velocity
+              grid_type: tripolar
+              existing_grid_cell: g169
+            - cell_variable_type: velocity
+              grid_type: tripolar
+              existing_grid_cell: g186
+      vertical:
+        VGRID001:
+          coordinate: atmosphere_hybrid_sigma_pressure_coordinate
+          n_levels: 79
+        VGRID002:
+          coordinate: depth
+          n_levels: 11
+        VGRID003:
+          coordinate: depth
+          n_levels: 75
+
+  - source_id: IPSLCM7
+    family: IPSLCM
+    status: planned
+    note: "No information yet"
+    dynamic_components: []
+    prescribed_components: []
+    grids:
+      horizontal: {}
+      vertical: {}

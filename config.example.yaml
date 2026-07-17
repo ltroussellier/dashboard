@@ -1,0 +1,36 @@
+# Dashboard configuration.
+# Copy this file to config.yaml and customize it.
+#
+# Each entry in 'dashboards' defines a tab in the navigation bar.
+# Available types:
+#   repos         - GitHub/GitLab repository monitoring
+#   emd_pipeline  - EMD model registration pipeline tracker
+#   external      - Link to an external URL
+
+dashboards:
+  - id: repos
+    label: Repositories
+    type: repos
+    sections:
+      - name: My Projects
+        repos:
+          - owner/repo-name
+          # GitLab repos use this format:
+          # - gitlab:gitlab.example.com:group/subgroup/repo
+
+    # Optional: per-repo custom display
+    # custom:
+    #   owner/repo:
+    #     releases_by_project: true
+
+  # Optional: EMD pipeline tracker (needs a separate emd_pipeline.yaml)
+  # - id: emd
+  #   label: EMD Pipeline
+  #   type: emd_pipeline
+  #   config_file: emd_pipeline.yaml
+
+  # Optional: link to an external page
+  # - id: external-link
+  #   label: Some Tool
+  #   type: external
+  #   url: https://example.com

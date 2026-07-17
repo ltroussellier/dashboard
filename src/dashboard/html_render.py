@@ -185,7 +185,7 @@ def _render_widget(data: dict) -> str:
 </div>"""
 
 
-def generate_html(sections: list[dict], repo_data: dict[str, dict]) -> str:
+def generate_html(sections: list[dict], repo_data: dict[str, dict], nav_html: str = "") -> str:
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     total = sum(len(s["repos"]) for s in sections)
 
@@ -221,6 +221,13 @@ def generate_html(sections: list[dict], repo_data: dict[str, dict]) -> str:
 * {{ margin: 0; padding: 0; box-sizing: border-box; }}
 body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
        background: #0d1117; color: #c9d1d9; padding: 20px; }}
+/* Navigation */
+.nav {{ display: flex; gap: 8px; margin-bottom: 24px; padding: 8px; background: #161b22;
+        border-radius: 8px; border: 1px solid #30363d; }}
+.nav a {{ color: #8b949e; text-decoration: none; padding: 8px 16px; border-radius: 6px;
+          font-size: 0.9em; font-weight: 500; }}
+.nav a:hover {{ color: #c9d1d9; background: #21262d; }}
+.nav a.active {{ color: #58a6ff; background: #21262d; }}
 header {{ text-align: center; margin-bottom: 30px; }}
 header h1 {{ color: #58a6ff; font-size: 1.8em; }}
 header .meta {{ color: #8b949e; font-size: 0.9em; margin-top: 5px; }}
@@ -265,6 +272,7 @@ code {{ background: #21262d; padding: 1px 4px; border-radius: 3px; font-size: 0.
 </style>
 </head>
 <body>
+{nav_html}
 <header>
     <h1>WCRP Repository Dashboard</h1>
     <p class="meta">Generated: {now} &mdash; {total} repositories</p>

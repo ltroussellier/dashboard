@@ -1,7 +1,0 @@
-# Per-repo custom display configuration.
-# Each key is a repo identifier matching config.yaml.
-
-WCRP-CMIP/esgvoc_registry:
-  # Show the latest release for each project database,
-  # grouped by the prefix before the first "." in the tag name.
-  releases_by_project: true
