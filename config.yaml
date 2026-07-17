@@ -22,7 +22,7 @@ sections:
     repos:
       - WCRP-CMIP/Essential-Model-Documentation
       - CMIP-Data-Request/CMIP7_DReq_Software
-      - znichollscr/CMIP7_DReq_Content
+      - CMIP-Data-Request/CMIP7_DReq_Content
       - ESGF/cc-plugin-wcrp
       - ESGF/esgf-download
       - ESPRI-Mod/esgf-vocab-backend
