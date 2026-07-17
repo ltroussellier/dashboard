@@ -153,7 +153,8 @@ def _render_widget(data: dict) -> str:
         release_html = '<span class="none">No releases</span>'
 
     # Widget border color
-    status = "has-failures" if failed_runs else ("has-prs" if pulls else "")
+    ready_prs = [pr for pr in pulls if not pr.get("draft")]
+    status = "has-failures" if failed_runs else ("has-prs" if ready_prs else "")
     parts = repo.rsplit("/", 1)
     org = parts[0] if len(parts) > 1 else ""
     name = parts[-1]

@@ -71,9 +71,12 @@ async def _fetch_github(
             else:
                 pr_reviews[pr["number"]] = "pending"
 
+    # Only show failures more recent than the latest success
     failed_runs = []
     if runs and isinstance(runs, dict):
         for run in runs.get("workflow_runs", []):
+            if run.get("conclusion") == "success":
+                break
             if run.get("conclusion") == "failure":
                 failed_runs.append(run)
 
@@ -152,10 +155,12 @@ async def _fetch_gitlab(
             else:
                 mr_reviews[mr["iid"]] = "pending"
 
-    # Normalize pipelines to failed runs
+    # Only show failures more recent than the latest success
     failed_runs = []
     if pipelines:
         for p in pipelines:
+            if p.get("status") == "success":
+                break
             if p.get("status") == "failed":
                 failed_runs.append({
                     "name": f"Pipeline #{p['id']}",
