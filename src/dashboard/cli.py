@@ -20,6 +20,8 @@ def _build_dashboard(db: dict, dashboards: list[dict], mode: str = "static") -> 
         return _build_repos(db, nav)
     elif db["type"] == "emd_pipeline":
         return _build_emd(db, nav)
+    elif db["type"] == "todo":
+        return _build_todo(nav)
     else:
         raise ValueError(f"Unknown dashboard type: {db['type']}")
 
@@ -35,6 +37,12 @@ def _build_repos(db: dict, nav: str) -> str:
 
     repo_data = asyncio.run(fetch_all(all_repos, custom))
     return generate_html(sections, repo_data, nav)
+
+
+def _build_todo(nav: str) -> str:
+    from dashboard.todo_render import render_todo_html
+
+    return render_todo_html(nav)
 
 
 def _build_emd(db: dict, nav: str) -> str:
@@ -119,11 +127,25 @@ def serve(port):
         path = "/" if i == 0 else f"/{db['id']}"
         routes[path] = db
 
+    import json
+
+    todo_file = ROOT / "todo_data.json"
+
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
             if self.path == "/favicon.ico":
                 self.send_response(404)
                 self.end_headers()
+                return
+
+            if self.path == "/api/todo":
+                data = "[]"
+                if todo_file.exists():
+                    data = todo_file.read_text()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(data.encode())
                 return
 
             # Match route (strip query string)
@@ -140,6 +162,17 @@ def serve(port):
             self.end_headers()
             self.wfile.write(html.encode())
 
+        def do_POST(self):
+            if self.path == "/api/todo":
+                length = int(self.headers.get("Content-Length", 0))
+                body = self.rfile.read(length)
+                todo_file.write_text(body.decode())
+                self.send_response(204)
+                self.end_headers()
+                return
+            self.send_response(404)
+            self.end_headers()
+
         def log_message(self, format, *args):
             pass
 
@@ -149,11 +182,6 @@ def serve(port):
     click.echo("Each page load fetches fresh data. Ctrl+C to stop.")
 
     server = http.server.HTTPServer(("localhost", port), Handler)
-    subprocess.Popen(
-        ["firefox", f"http://localhost:{port}"],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
     try:
         server.serve_forever()
     except KeyboardInterrupt:

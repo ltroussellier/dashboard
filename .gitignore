@@ -12,6 +12,15 @@ wheels/
 # Generated output
 *.html
 
+# Secrets
+.env
+
 # User configuration (use .example.yaml as starting point)
 config.yaml
 emd_pipeline.yaml
+
+# TODO data (user-specific)
+todo_data.json
+
+# Templates
+slack_template.md

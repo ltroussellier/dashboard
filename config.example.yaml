@@ -8,6 +8,11 @@
 #   external      - Link to an external URL
 
 dashboards:
+  # Optional: interactive TODO list (data saved locally in todo_data.json)
+  # - id: todo
+  #   label: TODO List
+  #   type: todo
+
   - id: repos
     label: Repositories
     type: repos
