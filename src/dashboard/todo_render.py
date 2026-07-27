@@ -112,14 +112,15 @@ function save() {{
     }}).catch(() => {{}});
 }}
 
+const RE_URL = new RegExp("(https?://[^\\\\s<]+)", "g");
+const RE_STRIP = new RegExp("</?(?!b>)[^>]+>", "gi");
+
 function linkify(html) {{
-    // only linkify text outside of existing HTML tags
-    return html.replace(/(https?:\\\\/\\\\/[^\\\\s<]+)/g, '<a href="$1" target="_blank">$1</a>');
+    return html.replace(RE_URL, '<a href="$1" target="_blank">$1</a>');
 }}
 
 function sanitize(html) {{
-    // strip everything except <b> and </b>
-    return html.replace(/<\\\\/?(?!b>)[^>]+>/gi, "").trim();
+    return html.replace(RE_STRIP, "").trim();
 }}
 
 function snapshot() {{
